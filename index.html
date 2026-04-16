@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Misión Amazonía</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f7f5;
+    text-align: center;
+    padding: 20px;
+}
+.container {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    max-width: 600px;
+    margin: auto;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+button {
+    display: block;
+    width: 100%;
+    margin: 10px 0;
+    padding: 10px;
+    border: none;
+    border-radius: 5px;
+    background: #4CAF50;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+button:hover {
+    background: #45a049;
+}
+.status {
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🌿 MISIÓN AMAZONÍA</h1>
+    <p class="status" id="status">💚 Vidas: 3 | ⭐ Puntos: 0</p>
+    <div id="game"></div>
+</div>
+
+<script>
+let vidas = 3;
+let puntos = 0;
+let nivel = 0;
+
+const preguntas = [
+{
+    texto: "Llegas a comunidad Macao. ¿Qué problema priorizas?",
+    opciones: [
+        {texto: "Edad de la madre", correcta: false},
+        {texto: "Acceso geográfico", correcta: false},
+        {texto: "Incumplimiento del paquete priorizado", correcta: true},
+        {texto: "Condición social", correcta: false}
+    ],
+    puntos: 2
+},
+{
+    texto: "Gestante 15 semanas con anemia. ¿Qué haces primero?",
+    opciones: [
+        {texto: "Referir hospital", correcta: false},
+        {texto: "Solicitar ecografía obstétrica", correcta: true},
+        {texto: "Dar vitaminas", correcta: false},
+        {texto: "Esperar brigada", correcta: false}
+    ],
+    puntos: 2
+},
+{
+    texto: "Niña 8 meses sin controles. ¿Qué haces?",
+    opciones: [
+        {texto: "Educación", correcta: false},
+        {texto: "Vacunas + tamizaje + micronutrientes", correcta: true},
+        {texto: "Esperar", correcta: false},
+        {texto: "Referir hospital", correcta: false}
+    ],
+    puntos: 3
+},
+{
+    texto: "Zona de difícil acceso. ¿Qué estrategia aplicas?",
+    opciones: [
+        {texto: "Atención pasiva", correcta: false},
+        {texto: "Brigadas + seguimiento comunitario", correcta: true},
+        {texto: "Referencias hospitalarias", correcta: false},
+        {texto: "Esperar demanda", correcta: false}
+    ],
+    puntos: 3
+},
+{
+    texto: "Decisión final: ¿Cuál es la mejor intervención?",
+    opciones: [
+        {texto: "Atención individual", correcta: false},
+        {texto: "Intervención integral comunitaria", correcta: true},
+        {texto: "Solo suplementación", correcta: false},
+        {texto: "Referencia hospitalaria", correcta: false}
+    ],
+    puntos: 5
+}
+];
+
+// TOTAL MÁXIMO DE PUNTOS = 15
+const maxPuntos = 15;
+
+function actualizarEstado() {
+    document.getElementById("status").innerText =
+        `💚 Vidas: ${vidas} | ⭐ Puntos: ${puntos}`;
+}
+
+function mostrarPregunta() {
+    if (vidas <= 0) {
+        mostrarResultadoFinal();
+        return;
+    }
+
+    if (nivel >= preguntas.length) {
+        mostrarResultadoFinal();
+        return;
+    }
+
+    let pregunta = preguntas[nivel];
+    let html = `<h3>${pregunta.texto}</h3>`;
+
+    pregunta.opciones.forEach(op => {
+        html += `<button onclick="responder(${op.correcta}, ${pregunta.puntos})">${op.texto}</button>`;
+    });
+
+    document.getElementById("game").innerHTML = html;
+}
+
+function responder(correcta, pts) {
+    if (correcta) {
+        puntos += pts;
+        alert("✅ Correcto: buena decisión clínica");
+    } else {
+        vidas--;
+        alert("❌ Error: pierdes una vida");
+    }
+    nivel++;
+    actualizarEstado();
+    mostrarPregunta();
+}
+
+function mostrarResultadoFinal() {
+    let nota = (puntos / maxPuntos) * 10;
+    nota = nota.toFixed(1);
+
+    let mensaje = "";
+    let estado = "";
+
+    if (nota >= 7) {
+        estado = "✅ APROBADO";
+        mensaje = "Buen manejo clínico y toma de decisiones en territorio.";
+    } else {
+        estado = "❌ DESAPROBADO";
+        mensaje = "Debes reforzar conocimientos en paquete priorizado y toma de decisiones.";
+    }
+
+    document.getElementById("game").innerHTML =
+        `<h2>🏁 RESULTADO FINAL</h2>
+        <p>⭐ Puntaje: ${puntos} / ${maxPuntos}</p>
+        <p>📊 Nota: ${nota} / 10</p>
+        <h3>${estado}</h3>
+        <p>${mensaje}</p>`;
+}
+
+// iniciar juego
+actualizarEstado();
+mostrarPregunta();
+</script>
+
+</body>
+</html>
